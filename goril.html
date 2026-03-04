@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Matematik Maratonu - Belinay Yalçın</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --primary: #2c3e50; }
+        body { margin: 0; font-family: 'Segoe UI', sans-serif; overflow: hidden; background: var(--primary); transition: background 0.5s ease; }
+        
+        /* KAPAK SAYFASI */
+        #cover-page {
+            position: fixed; inset: 0; 
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1516467508483-a7212febe31a?q=80&w=1000&auto=format&fit=crop');
+            background-size: cover; background-position: center;
+            color: white; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 1000; text-align: center;
+        }
+        .intro-box { background: rgba(0, 0, 0, 0.8); padding: 30px; border-radius: 20px; border: 3px solid #f1c40f; width: 85%; max-width: 400px; }
+        .intro-box h1 { font-size: 1.8rem; color: #f1c40f; margin-bottom: 20px; }
+        .intro-box p { font-size: 1.2rem; margin: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 5px; }
+        .start-btn { margin-top: 25px; padding: 15px 50px; font-size: 1.4rem; border: none; border-radius: 50px; background: #f1c40f; color: black; cursor: pointer; font-weight: bold; transition: 0.3s; }
+
+        /* OYUN EKRANI */
+        #game-screen { display: none; height: 100vh; flex-direction: column; align-items: center; justify-content: center; background-size: cover; background-position: center; }
+        #game-box { background: rgba(255, 255, 255, 0.95); padding: 20px; border-radius: 25px; box-shadow: 0 15px 40px rgba(0,0,0,0.5); width: 90%; max-width: 400px; text-align: center; position: relative; }
+        .stats { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 10px; color: #333; }
+        #timer { color: #e74c3c; font-size: 1.3rem; }
+        #question { font-size: 2.2rem; margin: 15px 0; font-weight: 900; color: #2c3e50; }
+
+        /* ŞIKLAR VE TUŞ TAKIMI */
+        .options-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 20px; }
+        .opt-btn { 
+            background: white; border: 2px solid #ddd; padding: 12px; border-radius: 12px;
+            font-size: 1.3rem; font-weight: bold; cursor: pointer; transition: 0.2s;
+            display: flex; align-items: center; justify-content: flex-start;
+        }
+        .opt-btn span { background: #f1c40f; color: black; width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-right: 15px; font-size: 1rem; }
+        
+        .correct { background: #2ecc71 !important; color: white !important; border-color: #27ae60 !important; }
+        .wrong { background: #e74c3c !important; color: white !important; border-color: #c0392b !important; }
+
+        /* EMOJİLER */
+        .emoji-layer { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); font-size: 100px; pointer-events: none; opacity: 0; z-index: 2000; }
+        .pop-anim { animation: popOut 0.8s forwards; }
+        @keyframes popOut { 0% { opacity:0; scale:0.5; } 50% { opacity:1; scale:1.4; } 100% { opacity:0; transform: translate(-50%,-150%); scale:1.6; } }
+    </style>
+</head>
+<body>
+
+    <div id="cover-page">
+        <div class="intro-box">
+            <h1>MATEMATİK PROJESİ</h1>
+            <p>Ad: Belinay</p>
+            <p>Soyad: Yalçın</p>
+            <p>Sınıf: 11/B</p>
+            <p>No: 282</p>
+            <p>Alan: Bilişim Teknolojileri</p>
+            <p>Konu: Temel Kavramlar</p>
+            <button class="start-btn" onclick="welcome()">BAŞLA</button>
+        </div>
+    </div>
+
+    <div id="game-screen">
+        <div id="game-box">
+            <div class="stats">
+                <span id="lvl">SORU: 1 / 100</span>
+                <span id="timer">3:00</span>
+            </div>
+            <div id="question">?</div>
+            <div id="options-container" class="options-grid">
+                </div>
+            <div id="emoji" class="emoji-layer"></div>
+        </div>
+    </div>
+
+<script>
+    let level = 1, timeLeft = 180, correctAns = 0, timer, canClick = true;
+    const animalThemes = ['cat', 'monkey', 'lion', 'panda', 'tiger', 'fox', 'wolf'];
+
+    function welcome() {
+        alert("Hoş geldiniz! Belinay Yalçın ile Temel Kavramlar Maratonu başlıyor!");
+        document.getElementById('cover-page').style.display = 'none';
+        document.getElementById('game-screen').style.display = 'flex';
+        startTimer();
+        newQuestion();
+    }
+
+    function startTimer() {
+        timer = setInterval(() => {
+            timeLeft--;
+            let m = Math.floor(timeLeft / 60);
+            let s = timeLeft % 60;
+            document.getElementById('timer').innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+            if(timeLeft <= 0) {
+                clearInterval(timer);
+                alert("Süre Bitti! Maalesef bulamadın. Skorun: " + (level-1));
+                location.reload();
+            }
+        }, 1000);
+    }
+
+    function newQuestion() {
+        if(level > 100) return alert("TEBRİKLER BELİNAY! OYUN BİTTİ.");
+        canClick = true;
+        
+        // Hayvan Temalı Arka Plan
+        let theme = animalThemes[Math.floor(Math.random() * animalThemes.length)];
+        document.getElementById('game-screen').style.backgroundImage = `url('https://source.unsplash.com/800x600/?${theme}')`;
+        document.body.style.backgroundColor = `hsl(${Math.random() * 360}, 40%, 40%)`;
+
+        document.getElementById('lvl').innerText = `SORU: ${level} / 100`;
+        
+        // Soru Üretimi
+        let a = Math.floor(Math.random() * 20) + (level % 10);
+        let b = Math.floor(Math.random() * 10) + 1;
+        let op = ['+', '-', '*'][Math.floor(Math.random() * 3)];
+        
+        if(op === '+') correctAns = a + b;
+        else if(op === '-') correctAns = a - b;
+        else { a = Math.floor(Math.random()*12); correctAns = a * b; }
+
+        document.getElementById('question').innerText = `${a} ${op === '*' ? '×' : op} ${b} = ?`;
+
+        // Şıkları Üretme
+        let choices = [correctAns];
+        while(choices.length < 5) {
+            let fake = correctAns + (Math.floor(Math.random() * 10) - 5);
+            if(!choices.includes(fake)) choices.push(fake);
+        }
+        choices.sort(() => Math.random() - 0.5);
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        const labels = ['A', 'B', 'C', 'D', 'E'];
+
+        choices.forEach((val, index) => {
+            let btn = document.createElement('button');
+            btn.className = 'opt-btn';
+            btn.innerHTML = `<span>${labels[index]}</span> ${val}`;
+            btn.onclick = () => check(val, btn);
+            container.appendChild(btn);
+        });
+    }
+
+    function pop(e) {
+        const el = document.getElementById('emoji');
+        el.innerText = e;
+        el.classList.remove('pop-anim');
+        void el.offsetWidth;
+        el.classList.add('pop-anim');
+    }
+
+    function check(val, btn) {
+        if(!canClick) return;
+        canClick = false;
+
+        if(val === correctAns) {
+            btn.classList.add('correct');
+            confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            pop(Math.random() > 0.5 ? "🐱" : "🐒");
+            level++;
+            setTimeout(newQuestion, 1000);
+        } else {
+            btn.classList.add('wrong');
+            pop("🐔");
+            setTimeout(() => {
+                btn.classList.remove('wrong');
+                canClick = true;
+            }, 500);
+        }
+    }
+</script>
+</body>
+</html>

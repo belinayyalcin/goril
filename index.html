@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Belinay Yalçın - Matematik Projesi</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --bg: #f8f9fa; }
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; overflow: hidden; transition: background 0.6s ease; background: var(--bg); }
+        
+        /* GİRİŞ KAPAK SAYFASI */
+        #cover-page {
+            position: fixed; inset: 0; 
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 1000; text-align: center;
+        }
+        .intro-box { background: rgba(255, 255, 255, 0.15); padding: 40px; border-radius: 30px; backdrop-filter: blur(10px); border: 2px solid rgba(255,255,255,0.2); width: 85%; max-width: 450px; }
+        .intro-box h1 { font-size: 2.2rem; margin-bottom: 20px; text-decoration: underline; }
+        .intro-box p { font-size: 1.2rem; margin: 8px 0; line-height: 1.4; }
+        .start-btn { margin-top: 25px; padding: 15px 50px; font-size: 1.4rem; border: none; border-radius: 50px; background: #27ae60; color: white; cursor: pointer; font-weight: bold; transition: 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .start-btn:hover { transform: scale(1.05); background: #2ecc71; }
+
+        /* OYUN SAYFASI */
+        #game-container { display: none; height: 100vh; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        #game-box { background: rgba(255,255,255,0.95); padding: 20px; border-radius: 25px; box-shadow: 0 15px 40px rgba(0,0,0,0.2); width: 100%; max-width: 400px; text-align: center; position: relative; }
+        .stats { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 15px; color: #333; }
+        #timer { color: #e74c3c; font-size: 1.3rem; }
+        #question-area { font-size: 2.5rem; margin: 20px 0; font-weight: 800; min-height: 70px; display: flex; align-items: center; justify-content: center; color: #2c3e50; }
+        #input-display { background: #eee; height: 60px; border-radius: 15px; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold; color: #444; border: 2px solid #ddd; }
+
+        /* TUŞ TAKIMI */
+        .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .key { background: #fff; border: 1px solid #ccc; padding: 18px; border-radius: 15px; font-size: 1.5rem; font-weight: bold; cursor: pointer; user-select: none; box-shadow: 0 4px 0 #ddd; transition: 0.1s; }
+        .key:active { transform: translateY(4px); box-shadow: none; background: #f0f0f0; }
+        .key.del { background: #e67e22; color: white; box-shadow: 0 4px 0 #d35400; }
+        .key.submit { background: #2980b9; color: white; box-shadow: 0 4px 0 #1f6391; grid-column: span 2; }
+
+        /* EMOJİ EFEKTLERİ */
+        .emoji-pop { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); font-size: 100px; pointer-events: none; opacity: 0; z-index: 2000; }
+        .animate-emoji { animation: popOut 0.8s forwards; }
+        @keyframes popOut { 
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.4); }
+            100% { opacity: 0; transform: translate(-50%, -120%) scale(1.6); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cover-page">
+        <div class="intro-box">
+            <h1>MATEMATİK PROJESİ</h1>
+            <p><strong>Ad Soyad:</strong> Belinay Yalçın</p>
+            <p><strong>Sınıf:</strong> 11/B</p>
+            <p><strong>Okul No:</strong> 282</p>
+            <p><strong>Alan:</strong> Bilişim Teknolojileri Bölümü</p>
+            <p><strong>Konu:</strong> Temel Kavramlar</p>
+            <button class="start-btn" onclick="welcome()">BAŞLA</button>
+        </div>
+    </div>
+
+    <div id="game-container">
+        <div id="game-box">
+            <div class="stats">
+                <span id="level-label">SORU: 1 / 100</span>
+                <span id="timer">Süre: 60</span>
+            </div>
+            <div id="question-area">Hazır mısın?</div>
+            <div id="input-display"></div>
+            
+            <div class="keypad">
+                <div class="key" onclick="press('1')">1</div>
+                <div class="key" onclick="press('2')">2</div>
+                <div class="key" onclick="press('3')">3</div>
+                <div class="key" onclick="press('4')">4</div>
+                <div class="key" onclick="press('5')">5</div>
+                <div class="key" onclick="press('6')">6</div>
+                <div class="key" onclick="press('7')">7</div>
+                <div class="key" onclick="press('8')">8</div>
+                <div class="key" onclick="press('9')">9</div>
+                <div class="key" onclick="press('-')">-</div>
+                <div class="key" onclick="press('0')">0</div>
+                <div class="key del" onclick="del()">←</div>
+                <div class="key submit" onclick="check()">CEVAPLA</div>
+            </div>
+            <div id="emoji-layer" class="emoji-pop"></div>
+        </div>
+    </div>
+
+<script>
+    let level = 1, timeLeft = 60, currentAns = "", targetAns = 0, gameActive = false, timerInterval;
+
+    function welcome() {
+        alert("Sayılar Diyarına Hoş Geldiniz! 100 soruyu bitirmek için 1 dakikan var. Başarılar Belinay!");
+        document.getElementById('cover-page').style.display = 'none';
+        document.getElementById('game-container').style.display = 'flex';
+        gameActive = true;
+        nextLevel();
+        startTimer();
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            if(!gameActive) return;
+            timeLeft--;
+            document.getElementById('timer').innerText = `Süre: ${timeLeft}`;
+            if(timeLeft <= 0) {
+                clearInterval(timerInterval);
+                alert("Süre Doldu! Skorun: " + (level-1));
+                location.reload();
+            }
+        }, 1000);
+    }
+
+    function nextLevel() {
+        if(level > 100) {
+            clearInterval(timerInterval);
+            alert("TEBRİKLER BELİNAY! 100/100 YAPTIN!");
+            location.reload();
+            return;
+        }
+
+        // Arka plan rengini her soruda değiştir
+        const hue = Math.floor(Math.random() * 360);
+        document.body.style.background = `hsl(${hue}, 60%, 80%)`;
+        document.getElementById('level-label').innerText = `SORU: ${level} / 100`;
+        
+        // Karmaşık soru üretimi
+        const ops = ['+', '-', '*', '/'];
+        const op = ops[Math.floor(Math.random() * ops.length)];
+        let a, b;
+
+        if(op === '/') {
+            b = Math.floor(Math.random() * 9) + 2;
+            targetAns = Math.floor(Math.random() * 10) + 1;
+            a = b * targetAns;
+        } else if(op === '*') {
+            a = Math.floor(Math.random() * 12) + 2;
+            b = Math.floor(Math.random() * 10) + 2;
+            targetAns = a * b;
+        } else {
+            a = Math.floor(Math.random() * 50) + level;
+            b = Math.floor(Math.random() * 50);
+            targetAns = (op === '+') ? a + b : a - b;
+        }
+
+        const sym = (op === '*') ? '×' : (op === '/') ? '÷' : op;
+        document.getElementById('question-area').innerText = `${a} ${sym} ${b} = ?`;
+        currentAns = "";
+        updateDisplay();
+    }
+
+    function press(n) { currentAns += n; updateDisplay(); }
+    function del() { currentAns = currentAns.slice(0, -1); updateDisplay(); }
+    function updateDisplay() { document.getElementById('input-display').innerText = currentAns; }
+
+    function popEmoji(e) {
+        const div = document.getElementById('emoji-layer');
+        div.innerText = e;
+        div.classList.remove('animate-emoji');
+        void div.offsetWidth; // DOM reset
+        div.classList.add('animate-emoji');
+    }
+
+    function check() {
+        if(currentAns === "") { popEmoji("❓"); return; }
+        
+        if(parseInt(currentAns) === targetAns) {
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+            popEmoji("🌸");
+            level++;
+            setTimeout(nextLevel, 600);
+        } else {
+            const sads = ["😡", "😭", "😤"];
+            popEmoji(sads[Math.floor(Math.random()*sads.length)]);
+            currentAns = "";
+            updateDisplay();
+        }
+    }
+</script>
+</body>
+</html>
